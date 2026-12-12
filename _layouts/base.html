@@ -95,14 +95,34 @@
 <script>
   document.querySelectorAll('.nav__item_has-child').forEach(function (item) {
     var timer;
+    function resetDismissal() {
+      if (!item.matches(':hover') && !item.contains(document.activeElement)) {
+        item.classList.remove('is-dismissed');
+      }
+    }
     item.addEventListener('mouseenter', function () {
       clearTimeout(timer);
+      item.classList.remove('is-dismissed');
       item.classList.add('is-open');
     });
     item.addEventListener('mouseleave', function () {
       timer = setTimeout(function () {
         item.classList.remove('is-open');
+        resetDismissal();
       }, 150);
+    });
+    item.addEventListener('focusout', function () {
+      setTimeout(resetDismissal, 0);
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key !== 'Escape' || item.classList.contains('is-dismissed')) return;
+      if (!item.classList.contains('is-open') && !item.matches(':focus-within')) return;
+      if (item.querySelector('.sub-menu__nav').contains(document.activeElement)) {
+        item.querySelector('.nav__link').focus();
+      }
+      clearTimeout(timer);
+      item.classList.remove('is-open');
+      item.classList.add('is-dismissed');
     });
   });
 </script>

@@ -13,11 +13,9 @@ service_heading: "Emergency Plumbing in Sanford, FL"
 cta: "Sometimes, even the simplest of plumbing installation or repair jobs can quickly turn complicated. Don't take chances when Hancock Plumbing Co. Inc. is available to help. Call us today and let us handle all of [your plumbing needs](/services/)."
 ---
 
-As a professional plumbing repair company, we offer you quality plumbing services 24 hours a day without costing you a fortune. For your satisfaction, we provide you with honest, detail-oriented service.
+For a burst pipe, major leak, or other urgent plumbing problem, [call 407-322-3568](tel:+14073223568) any time, including nights and weekends. Please call rather than use the contact form for an emergency.
 
-We are at your service 24 hours a day, 7 days a week providing high-quality plumbing service to homes and businesses. When you call us you can expect a friendly voice on the phone to listen to you, a fast response, work performed by a licensed & trained plumbing contractor, and a guarantee of quality home plumbing repair services.
-
-For 24/7 plumbing service, call us! You can rest assured that we will be there when you need us 24/7 and will do the job right.
+Our regular office hours are Monday through Friday, 8 a.m. to 5 p.m. The office is closed on weekends; the emergency number is available 24/7. For a non-urgent request, call during office hours or [send us a message](/contact/).
 
 - Prompt, dependable service
 - Convenient scheduling

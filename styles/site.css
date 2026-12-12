@@ -831,8 +831,8 @@ button.burger__box {
 /* Dropdown open state — toggled by JS (mouse) or :focus-within (keyboard).
    Focusing the always-visible parent link opens the submenu, so keyboard
    users can then Tab into the now-visible child links. */
-.nav__box_1 .nav__item_has-child.is-open .sub-menu__nav,
-.nav__box_1 .nav__item_has-child:focus-within .sub-menu__nav {
+.nav__box_1 .nav__item_has-child:not(.is-dismissed).is-open .sub-menu__nav,
+.nav__box_1 .nav__item_has-child:not(.is-dismissed):focus-within .sub-menu__nav {
   visibility: visible;
   opacity: 1;
   pointer-events: auto;
@@ -983,7 +983,7 @@ button.burger__box {
    4. Hero Sections
    ============================================================ */
 
-/* Production hero: black bg, full-bleed image dimmed to 0.75 opacity.
+/* Production hero: black bg with a dimmed full-bleed image.
    No left-side overlay — just the image over a black section bg. */
 .clean .hero {
   position: relative;
@@ -1006,9 +1006,9 @@ button.burger__box {
   opacity: 1;
 }
 
-/* Dim the background image to 0.75 matching production */
+/* White copy meets AA even on the lightest possible image pixel. */
 .clean .hero .section__bg--dim {
-  opacity: 0.75;
+  opacity: 0.44;
 }
 
 .clean .hero .container {
@@ -1593,7 +1593,7 @@ button.burger__box {
 }
 
 .clean .testimonial-card__rating {
-  color: rgb(var(--preColor_text), 0.5);
+  color: #595959;
   font-size: 14px;
   line-height: 1;
 }
@@ -1672,7 +1672,7 @@ button.burger__box {
   width: 100%;
   padding: 0 13px;
   height: 43px;
-  border: 1px solid rgb(204, 204, 204);
+  border: 1px solid #686868;
   border-radius: 0;
   font-family: var(--font_primary);
   font-size: 17px;
@@ -1986,7 +1986,7 @@ button:focus-visible,
   padding: 20px 0;
   margin: 0;
   font-size: 16px;
-  color: rgb(255, 255, 255, 0.5);
+  color: #ddd;
 }
 
 /* ============================================================
@@ -2283,31 +2283,32 @@ button:focus-visible,
     display: flex;
   }
 
+  .header__slogan > .container {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+  }
+
   /* Fix template top padding: only main header (60px) + slogan bar (40px) + border (1px) = 101px */
   .template {
     padding-top: 101px !important;
   }
 
-  /* Mobile nav slide-out panel */
-  .mobile-nav {
+  /* Native modal is hidden until opened. */
+  dialog.mobile-nav[open] {
     display: flex;
     position: fixed;
-    top: 0;
-    left: 0;
+    inset: 0;
     width: 100%;
     height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border: 0;
     background: rgb(var(--preColor_textAlt));
-    z-index: 9999;
-    transform: translateX(100%);
-    transition: transform 0.3s ease;
     overflow-y: auto;
     padding: 60px 0 30px;
-    display: flex;
     flex-direction: column;
-  }
-
-  .mobile-nav.is-open {
-    transform: translateX(0);
   }
 
   /* Close button */
@@ -2344,7 +2345,7 @@ button:focus-visible,
 
   .mobile-nav__links li.active a {
     background: rgb(var(--preColor_textMain));
-    color: rgb(var(--preColor_brand));
+    color: #ff9c96;
   }
 
   /* Info links below nav */
@@ -2373,21 +2374,6 @@ button:focus-visible,
   .mobile-nav__social a {
     color: rgb(var(--preColor_textMain));
     text-decoration: none;
-  }
-
-  /* Burger X animation when open */
-  .burger__box.is-open .btn__burger span:nth-child(1) {
-    top: 7px;
-    transform: rotate(45deg);
-  }
-
-  .burger__box.is-open .btn__burger span:nth-child(2) {
-    opacity: 0;
-  }
-
-  .burger__box.is-open .btn__burger span:nth-child(3) {
-    top: 7px;
-    transform: rotate(-45deg);
   }
 }
 
@@ -2525,8 +2511,15 @@ button:focus-visible,
   }
 
   .template .clean .hero__title {
-    font-size: 39px;
-    line-height: 1;
+    font-size: clamp(30px, 9vw, 39px);
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+
+  .template .clean .service-heading {
+    max-width: 100%;
+    font-size: clamp(27px, 8vw, 42px);
+    overflow-wrap: anywhere;
   }
 
   .template .clean .hero__subtitle {
@@ -2575,7 +2568,15 @@ button:focus-visible,
   .site-footer__info {
     flex-direction: column;
     gap: 20px;
-    text-align: center;
+  }
+
+  .site-footer__block {
+    box-sizing: border-box;
+    width: 100%;
+  }
+
+  .site-footer__block--yelp {
+    justify-content: flex-start;
   }
 
   .clean .section--dark {
@@ -2590,4 +2591,80 @@ button:focus-visible,
   .clean .section--dark__panel > img {
     height: 120px;
   }
+}
+
+/* Accessible colors for light and dark surfaces without changing the logo. */
+.header .topbar__header .btn,
+.template .clean .contact__heading .text-brand {
+  color: #ff9c96;
+}
+
+.header .topbar__header .btn:hover,
+.header .topbar__header .btn:focus-visible {
+  color: #fff;
+}
+
+.template .clean.contact-page .contact__heading .text-brand {
+  color: var(--color_brand);
+}
+
+.clean p a:not(.btn),
+.clean li a:not(.btn),
+.site-footer .site-footer__text-link {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.clean .form__field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.clean .form__field label {
+  font-weight: 700;
+}
+
+.clean .form p.form__help {
+  margin: 0;
+}
+
+.clean .form__status {
+  color: #c5f1c5;
+}
+
+.clean .form__status--error {
+  color: #ffc2bd;
+}
+
+.clean.contact-page .form__status {
+  color: #156e15;
+}
+
+.clean.contact-page .form__status--error {
+  color: #a52725;
+}
+
+.clean .form__status:empty {
+  margin: 0;
+}
+
+@media (width <= 480px) {
+  .clean .form__row {
+    flex-direction: column;
+  }
+}
+
+.nav__box_1 .nav__item_has-child.is-dismissed .sub-menu__nav {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: none;
+}
+
+
+.topbar__header a:focus-visible,
+.site-footer a:focus-visible,
+.clean:not(.contact-page) .contact :is(a, button, input, textarea):focus-visible {
+  outline-color: #ffce79;
 }
