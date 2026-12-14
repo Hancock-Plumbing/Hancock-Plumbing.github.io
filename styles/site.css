@@ -2283,6 +2283,20 @@ button:focus-visible,
     display: flex;
   }
 
+  .sloganCollapsed__wrapper .slogan__wrapper {
+    height: auto;
+    min-height: 40px;
+  }
+
+  .sloganCollapsed__wrapper .slogan__container span {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .template .clean .section--reliable h2 {
+    overflow-wrap: anywhere;
+  }
+
   .header__slogan > .container {
     box-sizing: border-box;
     width: 100%;
