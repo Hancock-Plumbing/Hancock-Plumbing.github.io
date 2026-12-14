@@ -6,7 +6,8 @@
     "dev": "eleventy --serve",
     "build": "ELEVENTY_ENV=production eleventy",
     "preview": "eleventy --serve --port=8080",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "test:a11y": "npm run build && node --test tests/accessibility.test.mjs"
   },
   "author": "",
   "license": "ISC",
@@ -20,6 +21,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.61.1",
+    "axe-core": "4.10.3",
     "jsdom": "^29.1.1",
     "pixelmatch": "^7.2.0",
     "pngjs": "^7.0.0",

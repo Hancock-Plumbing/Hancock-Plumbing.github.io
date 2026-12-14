@@ -136,15 +136,16 @@
     </div>
   </div>
 
-  <!-- Mobile nav slide-out panel (starts closed: inert + hidden from AT) -->
-  <div id="mobile-nav" class="mobile-nav" inert aria-hidden="true">
+  <!-- Native modal keeps the rest of the page out of the focus and accessibility trees. -->
+  <dialog id="mobile-nav" class="mobile-nav" aria-label="Site menu">
     <button type="button" id="mobile-nav-close" class="mobile-nav__close" aria-label="Close menu">&times;</button>
     <nav aria-label="Mobile">
       <ul class="mobile-nav__links">
-        <li{% if page.url == '/' %} class="active"{% endif %}><a href="/">Home</a></li>
-        <li{% if page.url contains '/services/' %} class="active"{% endif %}><a href="/services/">Plumbing Services</a></li>
-        <li{% if page.url == '/about-us/' %} class="active"{% endif %}><a href="/about-us/">About</a></li>
-        <li{% if page.url == '/contact/' %} class="active"{% endif %}><a href="/contact/">Contact</a></li>
+        {%- for item in collections.navItems %}
+        <li{% if item.url == page.url or item.children.size > 0 and page.url contains item.url %} class="active"{% endif %}>
+          <a href="{{ item.url }}"{% if item.url == page.url %} aria-current="page"{% endif %}>{{ item.title }}</a>
+        </li>
+        {%- endfor %}
       </ul>
     </nav>
     <div class="mobile-nav__info">
@@ -157,7 +158,7 @@
         <svg class="mobile-nav__social-icon"><use href="#icons:98468"></use></svg>
       </a>
     </div>
-  </div>
+  </dialog>
 
   <script>
     (function () {
@@ -166,40 +167,59 @@
       var close = document.getElementById('mobile-nav-close');
       if (!burger || !nav) return;
 
-      function openNav() {
-        nav.classList.add('is-open');
-        burger.classList.add('is-open');
-        burger.setAttribute('aria-expanded', 'true');
-        nav.removeAttribute('inert');
-        nav.removeAttribute('aria-hidden');
-        document.body.style.overflow = 'hidden';
-        if (close) close.focus();
-      }
-      function closeNav() {
-        nav.classList.remove('is-open');
-        burger.classList.remove('is-open');
-        burger.setAttribute('aria-expanded', 'false');
-        nav.setAttribute('inert', '');
-        nav.setAttribute('aria-hidden', 'true');
-        document.body.style.overflow = '';
-        burger.focus();
-      }
-
-      burger.addEventListener('click', function () {
-        if (nav.classList.contains('is-open')) { closeNav(); } else { openNav(); }
-      });
-      if (close) close.addEventListener('click', closeNav);
-      document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && nav.classList.contains('is-open')) { closeNav(); }
-      });
-
-      // The burger is a layout element on desktop but only functions as a menu
-      // toggle at <=1024px. Keep it out of the tab order / AT tree on desktop
-      // so it isn't a dead control there.
       var desktop = window.matchMedia('(min-width: 1025px)');
+      var previousOverflow;
+      var madeInert = [];
+
+      function openNav() {
+        if (desktop.matches || nav.open) return;
+        previousOverflow = document.body.style.overflow;
+        nav.showModal();
+        burger.setAttribute('aria-expanded', 'true');
+        document.body.style.overflow = 'hidden';
+        close.focus();
+        madeInert = [nav.parentElement.querySelector('.header')].concat(
+          Array.from(nav.parentElement.parentElement.children).filter(function (node) {
+            return node !== nav.parentElement;
+          })
+        ).filter(function (node) { return node && !node.inert; });
+        madeInert.forEach(function (node) { node.inert = true; });
+      }
+
+      function closeNav() {
+        if (!nav.open) return;
+        madeInert.forEach(function (node) { node.inert = false; });
+        madeInert = [];
+        nav.close();
+        burger.setAttribute('aria-expanded', 'false');
+        document.body.style.overflow = previousOverflow;
+        var target = desktop.matches ? document.querySelector('.nav__link') : burger;
+        if (target) target.focus({ preventScroll: true });
+      }
+
+      burger.addEventListener('click', openNav);
+      close.addEventListener('click', closeNav);
+      nav.addEventListener('cancel', function (event) {
+        event.preventDefault();
+        closeNav();
+      });
+      nav.addEventListener('keydown', function (event) {
+        if (event.key !== 'Tab') return;
+        var controls = nav.querySelectorAll('button:not([disabled]), a[href]');
+        var first = controls[0];
+        var last = controls[controls.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      });
+
       function syncBurger() {
         if (desktop.matches) {
-          if (nav.classList.contains('is-open')) closeNav();
+          closeNav();
           burger.setAttribute('tabindex', '-1');
           burger.setAttribute('aria-hidden', 'true');
         } else {
