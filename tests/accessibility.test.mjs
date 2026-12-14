@@ -251,3 +251,40 @@ test('primary flows reflow under WCAG text-spacing overrides at 320px', { timeou
   }
   assert.deepEqual(failures, []);
 });
+
+
+test('slow form submission announces progress, retains focus, and prevents duplicate sending', async () => {
+  const page = await visit('/contact/', 320);
+  const form = page.locator('form.form');
+  const button = form.getByRole('button', { name: 'Send message' });
+  const status = form.getByRole('status');
+  let release;
+  let requests = 0;
+  const pending = new Promise(resolve => { release = resolve; });
+  await page.route('https://api.web3forms.com/submit', async route => {
+    assert.equal(route.request().method(), 'POST');
+    requests++;
+    await pending;
+    await route.fulfill({ status: 400, json: { success: false } });
+  });
+  try {
+    for (const [label, value] of [['Name', 'Test Person'], ['Email', 'example@example.test'], ['Your message', 'Mock only']]) {
+      await form.getByLabel(label, { exact: true }).fill(value);
+    }
+    await button.focus();
+    await page.keyboard.press('Enter');
+    await expect(status).toHaveText('Sending your message…');
+    await expect(button).toHaveAttribute('aria-disabled', 'true');
+    await expect(button).toBeFocused();
+    await page.keyboard.press('Enter');
+    release();
+    await expect(status).toContainText('could not be sent');
+    await expect(button).not.toHaveAttribute('aria-disabled', 'true');
+    await expect(button).toBeFocused();
+    await expect(form.getByLabel('Your message')).toHaveValue('Mock only');
+    assert.equal(requests, 1);
+  } finally {
+    release();
+    await page.close();
+  }
+});
