@@ -83,7 +83,7 @@
   if (!form) return;
   var status = form.querySelector('.form__status');
   var button = form.querySelector('button[type="submit"]');
-  var defaultLabel = button ? button.textContent.trim() : 'Send message';
+  var sending = false;
 
   function setStatus(message, ok) {
     if (!status) return;
@@ -93,11 +93,10 @@
 
   form.addEventListener('submit', function (event) {
     event.preventDefault();
-    if (button) {
-      button.disabled = true;
-      button.textContent = 'Sending…';
-    }
-    if (status) status.textContent = '';
+    if (sending) return;
+    sending = true;
+    if (button) button.setAttribute('aria-disabled', 'true');
+    setStatus('Sending your message…', true);
 
     fetch(form.action, {
       method: 'POST',
@@ -121,10 +120,8 @@
         setStatus('Network error. Please try again or call us instead.', false);
       })
       .finally(function () {
-        if (button) {
-          button.disabled = false;
-          button.textContent = defaultLabel;
-        }
+        sending = false;
+        if (button) button.removeAttribute('aria-disabled');
       });
   });
 })();
