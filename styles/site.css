@@ -2370,7 +2370,7 @@ button:focus-visible,
   }
 
   .mobile-nav__links li.active a {
-    background: rgb(var(--preColor_textMain));
+    background: #282827;
     color: #ff9c96;
   }
 

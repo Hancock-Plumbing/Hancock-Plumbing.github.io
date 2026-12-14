@@ -125,6 +125,15 @@ test('mobile dialog has Emergency, traps Tab both ways, hides background, restor
   await expect(dialog.getByRole('link', { name: 'Facebook' })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(close).toBeFocused();
+  const current = dialog.getByRole('link', { name: 'Contact', exact: true });
+  await expect(current).toHaveAttribute('aria-current', 'page');
+  const selected = await current.evaluate(el => {
+    const style = getComputedStyle(el);
+    return { color: style.color, fill: style.backgroundColor,
+      backdrop: getComputedStyle(el.closest('dialog')).backgroundColor };
+  });
+  const fill = selected.fill === 'rgba(0, 0, 0, 0)' ? selected.backdrop : selected.fill;
+  assert.ok(ratio(rgb(selected.color), rgb(fill)) >= 4.5, 'current mobile link contrast');
   await axe(page, 'mobile menu open');
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
