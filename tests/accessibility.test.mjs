@@ -224,3 +224,21 @@ test('contact form retains visible labels, validates required fields, and announ
   assert.equal(requests, 3);
   await page.close();
 });
+
+test('primary flows reflow under WCAG text-spacing overrides at 320px', { timeout: 45000 }, async () => {
+  const failures = [];
+  for (const path of ['/', '/services/', '/emergency-plumbing/', '/contact/', '/privacy-and-cookies-policy/']) {
+    const page = await visit(path, 320);
+    try {
+      await page.addStyleTag({ content: '* {line-height:1.5 !important; letter-spacing:.12em !important; word-spacing:.16em !important;} p {margin-bottom:2em !important;}' });
+      const result = await page.evaluate(() => ({ width: innerWidth, scrollWidth: document.documentElement.scrollWidth, hasMain: !!document.querySelector('main h1') }));
+      const discountDoesNotClip = await page.locator('.sloganCollapsed__wrapper .slogan__container span').evaluate(el =>
+        el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1);
+      if (!discountDoesNotClip) failures.push({ path, issue: 'mobile discount banner clips' });
+      if (result.scrollWidth > result.width + 1 || !result.hasMain) failures.push({ path, ...result });
+    } finally {
+      await page.close();
+    }
+  }
+  assert.deepEqual(failures, []);
+});
