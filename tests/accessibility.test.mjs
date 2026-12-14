@@ -140,6 +140,33 @@ test('mobile dialog has Emergency, traps Tab both ways, hides background, restor
   await page.close();
 });
 
+test('mobile menu enters from the right unless reduced motion is requested', async () => {
+  for (const reducedMotion of ['no-preference', 'reduce']) {
+    const page = await visit('/contact/', 390);
+    await page.emulateMedia({ reducedMotion });
+    try {
+      const frames = await page.evaluate(() => {
+        document.getElementById('burger__box').click();
+        const dialog = document.getElementById('mobile-nav');
+        return dialog.getAnimations().flatMap(animation => animation.effect.getKeyframes())
+          .map(frame => frame.transform);
+      });
+      if (reducedMotion === 'reduce') {
+        assert.deepEqual(frames, []);
+      } else {
+        assert.equal(frames.length, 2);
+        assert.match(frames[0], /^translateX?\(100%(?:, ?0px)?\)$/);
+        assert.match(frames[1], /^translateX?\(0(?:px)?(?:, ?0px)?\)$/);
+      }
+      await expect(page.getByRole('button', { name: 'Close menu' })).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('button', { name: 'Open menu' })).toBeFocused();
+    } finally {
+      await page.close();
+    }
+  }
+});
+
 test('Escape dismisses desktop Services under pointer and from submenu focus', async () => {
   const page = await visit('/contact/');
   const parent = page.locator('.nav__item_has-child').first();

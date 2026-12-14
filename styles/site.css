@@ -2311,6 +2311,18 @@ button:focus-visible,
     flex-direction: column;
   }
 
+  /* Open from the right without delaying native focus or Escape handling. */
+  @media (prefers-reduced-motion: no-preference) {
+    dialog.mobile-nav[open] {
+      animation: mobile-nav-enter 0.3s ease;
+    }
+  }
+
+  @keyframes mobile-nav-enter {
+    from { transform: translateX(100%); }
+    to { transform: translateX(0); }
+  }
+
   /* Close button */
   .mobile-nav__close {
     position: absolute;
